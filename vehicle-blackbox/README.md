@@ -1,194 +1,240 @@
 # Vehicle Black Box Simulation System
 
-This project simulates a vehicle black box with **advanced networking features**. It includes a Flask REST API, SQLite storage, a Python simulator, and a comprehensive browser dashboard with real-time telemetry, network analysis, and packet inspection.
+A vehicle black box simulation project with real-time telemetry, anomaly detection, TCP congestion monitoring, and Wireshark-style packet analysis.
 
-**🎓 Course Modules Covered:**
-- **C373.1** - Introduction to Computer Networks (TCP/IP protocols)
-- **C373.2** - Socket Programming & Network Simulator (TCP Congestion Control, Slow Start, Fast Recovery)
-- **C373.3** - IoT Development (sensor data streams, MQTT support)
-- **C373.4** - Wireshark Packet Analysis (TCP/IP headers, HTTP packet capture, filtering)
-
-## Folder Structure
-
-```text
-vehicle-blackbox/
-├── backend/
-│   ├── app.py                      Flask REST API server
-│   ├── tcp_congestion_monitor.py   C373.2 - TCP Congestion Control tracking
-│   ├── packet_analyzer.py          C373.4 - Wireshark-style packet analysis
-│   ├── anomaly_detector.py         Anomaly detection logic
-│   ├── database.py                 SQLite helpers
-│   └── requirements.txt
-├── simulator/                       Optional Python vehicle data generator
-├── frontend/
-│   ├── index.html                  Main dashboard
-│   ├── tcp-congestion.html         📊 C373.2 - TCP Congestion Analysis
-│   ├── wireshark-analysis.html     🔍 C373.4 - Packet Analysis & Inspection
-│   ├── networking.html             Network protocols & visualization
-│   ├── about.html, setup.html       Documentation
-│   ├── js/                          JavaScript logic
-│   └── css/                         Styling
-└── data/                            SQLite database (auto-created)
-```
-
-## Setup
-
-### 1. Install Python dependencies
-
-```powershell
-cd vehicle-blackbox\backend
-pip install -r requirements.txt
-```
-
-### 2. Start the Flask server
-
-```powershell
-python app.py
-```
-
-The API runs at `http://127.0.0.1:5050`.
-
-### 3. Open the browser dashboard
-
-Open `vehicle-blackbox/frontend/index.html` in a browser and click `Start`.
-
-### 4. Optional: Start the Python simulator
-
-```powershell
-cd vehicle-blackbox\simulator
-python vehicle_simulator.py
-```
-
-## API Endpoints
-
-### Vehicle Data & Anomaly Detection
-```text
-POST /api/data        Receive vehicle reading (auto-captures packets)
-GET  /api/data        Fetch last N readings
-GET  /api/alerts      Fetch anomaly records only
-GET  /api/export      Download all data as CSV
-GET  /api/stats       Summary statistics
-```
-
-### C373.2 - TCP Congestion Control Monitoring
-```text
-GET  /api/tcp/congestion          Get current TCP metrics (CWND, SSTHRESH, packet loss)
-GET  /api/tcp/congestion/history  Get TCP metrics history for charting
-GET  /api/tcp/congestion/state    Explain current TCP state & formulas
-POST /api/tcp/congestion/reset    Reset TCP monitor
-```
-
-### C373.4 - Wireshark Packet Analysis
-```text
-POST /api/packets/capture        Capture a packet manually
-GET  /api/packets/list           Get captured packets (Wireshark list)
-GET  /api/packets/stats          Get packet statistics
-GET  /api/packets/filter         Filter packets (ip.src, tcp.port, http.method)
-GET  /api/packets/export         Export packets as pcap text
-POST /api/packets/clear          Clear packet capture buffer
-```
+The system includes a Flask REST API, SQLite storage, a Python vehicle simulator, and a browser dashboard for visualizing sensor readings and networking behavior.
 
 ## Features
 
-### 🎯 Main Dashboard (`index.html`)
-- Real-time vehicle telemetry gauges (speed, temperature, acceleration)
-- Live alert detection for anomalies
-- Network simulation controls (packet loss, latency)
-- Data export to CSV
+- Real-time vehicle telemetry dashboard
+- Speed, temperature, and acceleration monitoring
+- Crash, overheating, and sudden-stop anomaly detection
+- CSV export of stored vehicle data
+- TCP congestion control visualization
+- Wireshark-style HTTP packet capture and inspection
+- Packet filtering and packet statistics
+- Optional Python simulator for continuous sensor data
+- Optional MQTT publishing from the simulator
 
-### 📊 TCP Congestion Control (`tcp-congestion.html`) - C373.2
-- **Monitors TCP State:** Slow Start, Congestion Avoidance, Fast Recovery
-- **Tracks Metrics:**
-  - CWND (Congestion Window)
-  - SSTHRESH (Slow Start Threshold)
-  - RTT (Round Trip Time)
-  - RTO (Retransmission Timeout)
-  - Packet loss & congestion events
-- **Educational Visualizations:**
-  - CWND growth curves over time
-  - Packet loss tracking
-  - TCP state transitions
-- **Formulas Displayed:**
-  - Slow Start: CWND doubles each RTT
-  - Congestion Avoidance: CWND += 1 MSS per RTT
-  - Fast Recovery: CWND = SSTHRESH + 3
-
-### 🔍 Wireshark Packet Analysis (`wireshark-analysis.html`) - C373.4
-- **Packet Capture:** Automatically captures all HTTP requests/responses
-- **Packet List:** View full packet details like Wireshark
-- **TCP/IP Headers:** Inspect source/destination IPs, ports, flags, sequence numbers
-- **HTTP Layer:** View HTTP methods, URIs, status codes
-- **Payload Inspection:** View raw packet data
-- **Filtering:** Use Wireshark-style filters:
-  - `ip.src` - filter by source IP
-  - `ip.dst` - filter by destination IP
-  - `tcp.port` - filter by TCP port
-  - `http.method` - filter by HTTP method (GET, POST)
-- **Statistics:** Total packets, bytes, protocol distribution
-- **Export:** Download packets in pcap text format
-
-## Anomaly Thresholds
+## Project Structure
 
 ```text
-Crash        acceleration < -7 m/s^2
-Overheating  temperature  > 90 C
-Sudden stop  acceleration < -5 AND speed < 10 km/h
+vehicle-blackbox/
++-- backend/
+|   +-- app.py                      # Flask REST API server
+|   +-- anomaly_detector.py         # Vehicle anomaly detection rules
+|   +-- database.py                 # SQLite database setup/helpers
+|   +-- packet_analyzer.py          # Wireshark-style packet analyzer
+|   +-- tcp_congestion_monitor.py   # TCP congestion control simulator
+|   +-- requirements.txt            # Python dependencies
++-- data/
+|   +-- blackbox.db                 # SQLite database
++-- docs/
+|   +-- demo_screenshots_instructions.md
++-- frontend/
+|   +-- index.html                  # Main dashboard
+|   +-- tcp-congestion.html         # TCP congestion page
+|   +-- wireshark-analysis.html     # Packet analysis page
+|   +-- networking.html             # Networking concepts page
+|   +-- about.html
+|   +-- setup.html
+|   +-- css/
+|   +-- js/
++-- simulator/
+|   +-- vehicle_simulator.py        # Sensor data generator
++-- run_demo.bat                    # Windows demo launcher
++-- run_demo.ps1                    # PowerShell demo launcher
 ```
 
-## Quick Run
+## Tech Stack
 
-Open three VS Code terminals:
+- Backend: Python, Flask, Flask-CORS
+- Database: SQLite
+- Frontend: HTML, CSS, JavaScript, Chart.js
+- Simulator: Python requests, optional MQTT
+- Networking concepts: HTTP, TCP/IP, packet inspection, congestion control
+
+## Requirements
+
+- Python 3.10 or newer
+- A modern web browser
+- Windows PowerShell or terminal
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/your-username/vehicle-blackbox.git
+cd vehicle-blackbox
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+On Windows:
 
 ```powershell
-# Terminal 1: Start backend server
-cd vehicle-blackbox\backend
+.\.venv\Scripts\activate
+```
+
+On macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install backend dependencies:
+
+```bash
+cd backend
+pip install -r requirements.txt
+```
+
+## Running the Project
+
+### 1. Start the Backend API
+
+From the `backend` folder:
+
+```bash
 python app.py
+```
 
-# Terminal 2 (optional): Start vehicle simulator
-cd vehicle-blackbox\simulator
+The API runs at:
+
+```text
+http://127.0.0.1:5050
+```
+
+### 2. Open the Dashboard
+
+Open this file in your browser:
+
+```text
+frontend/index.html
+```
+
+Then click the start button in the dashboard to begin frontend-generated telemetry.
+
+### 3. Optional: Start the Python Simulator
+
+In a second terminal:
+
+```bash
+cd simulator
 python vehicle_simulator.py
+```
 
-# Terminal 3: Open dashboard in browser
-Open vehicle-blackbox\frontend\index.html
+The simulator sends one vehicle reading per second to the Flask API.
+
+## Quick Demo on Windows
+
+You can run the demo launcher from the project root:
+
+```powershell
+.\run_demo.ps1
+```
+
+Or:
+
+```bat
+run_demo.bat
+```
+
+The launcher starts the backend, starts the simulator, and opens the main dashboard pages.
+
+## API Endpoints
+
+### Vehicle Data
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/data` | Store a vehicle reading and check for anomalies |
+| GET | `/api/data` | Fetch recent vehicle readings |
+| GET | `/api/alerts` | Fetch recent anomaly records |
+| GET | `/api/export` | Export all vehicle data as CSV |
+| GET | `/api/stats` | Fetch summary statistics |
+
+Example vehicle reading:
+
+```json
+{
+  "speed": 65.4,
+  "temperature": 48.2,
+  "acceleration": 0.8
+}
+```
+
+### TCP Congestion Monitoring
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/tcp/congestion` | Get current congestion metrics |
+| GET | `/api/tcp/congestion/history` | Get congestion history for charts |
+| GET | `/api/tcp/congestion/state` | Get current TCP state explanation |
+| POST | `/api/tcp/congestion/reset` | Reset TCP congestion monitor |
+
+### Packet Analysis
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/packets/capture` | Manually capture a sample packet |
+| GET | `/api/packets/list` | List captured packets |
+| GET | `/api/packets/stats` | View packet statistics |
+| GET | `/api/packets/filter` | Filter packets by field/value |
+| GET | `/api/packets/export` | Export packet capture as text |
+| POST | `/api/packets/clear` | Clear packet capture buffer |
+
+## Anomaly Detection Rules
+
+| Condition | Rule |
+| --- | --- |
+| Crash | `acceleration < -7 m/s^2` |
+| Overheating | `temperature > 90 C` |
+| Sudden stop | `acceleration < -5 m/s^2` and `speed < 10 km/h` |
+
+## Optional Environment Variables
+
+| Variable | Used By | Description |
+| --- | --- | --- |
+| `API_KEY` | Backend and simulator | Enables simple `X-API-Key` authentication |
+| `SERVER_URL` | Simulator | Overrides the API endpoint |
+| `PACKET_LOSS_PERCENT` | Simulator | Simulates packet loss |
+| `EXTRA_LATENCY_MS` | Simulator | Adds send delay in milliseconds |
+| `MQTT_BROKER` | Simulator | Enables MQTT publishing |
+| `MQTT_PORT` | Simulator | MQTT broker port, default `1883` |
+| `MQTT_CLIENT_ID` | Simulator | MQTT client identifier |
+| `FLASK_DEBUG` | Backend | Enables Flask debug mode when set to `1`, `true`, `yes`, or `on` |
+
+Example:
+
+```powershell
+$env:PACKET_LOSS_PERCENT = "10"
+$env:EXTRA_LATENCY_MS = "250"
+python simulator\vehicle_simulator.py
 ```
 
 ## Frontend Pages
 
-| Page | Purpose | Course Module |
-|------|---------|---------------|
-| `index.html` | Vehicle dashboard & telemetry | C373.3 (IoT) |
-| `tcp-congestion.html` | TCP congestion control visualization | **C373.2** |
-| `wireshark-analysis.html` | Packet capture & analysis | **C373.4** |
-| `networking.html` | Network concepts & protocols | C373.1 |
-| `about.html` | Project overview | - |
-| `setup.html` | Setup instructions | - |
+| Page | Purpose |
+| --- | --- |
+| `frontend/index.html` | Main vehicle telemetry dashboard |
+| `frontend/tcp-congestion.html` | TCP congestion control visualization |
+| `frontend/wireshark-analysis.html` | Packet capture and inspection |
+| `frontend/networking.html` | Networking concepts and protocol visualization |
+| `frontend/setup.html` | Setup guide |
+| `frontend/about.html` | Project overview |
 
-## Network Concepts Demonstrated
+## Notes for GitHub
 
-| Concept | Location | Details |
-|---------|----------|---------|
-| **TCP/IP Protocol Stack** | All endpoints | HTTP over TCP/IP sockets |
-| **Client-Server Model** | Flask server + browser/simulator clients | Socket-based communication |
-| **TCP Congestion Control** | `tcp_congestion_monitor.py` | RFC 5681 - Slow Start, CA, Fast Recovery |
-| **Packet Analysis** | `packet_analyzer.py` | Wireshark-style TCP/IP header inspection |
-| **HTTP Protocol** | REST API endpoints | Request/response with JSON payloads |
-| **MQTT Protocol** | `vehicle_simulator.py` (optional) | Alternative IoT messaging |
-| **Data Streaming** | Continuous telemetry | Real-time sensor data via HTTP POST |
+- The SQLite database file in `data/blackbox.db` is generated runtime data. You may remove it before pushing if you want a clean repository history.
+- Add a `.gitignore` if your repository does not already have one, especially for `.venv/`, `__pycache__/`, and generated database files.
+- Replace `your-username` in the clone URL with your actual GitHub username.
 
-## Running a Demo
+## License
 
-1. **Start server:** `python app.py` in `backend/`
-2. **Open dashboard:** `index.html` in browser
-3. **Click "Start"** to begin telemetry simulation
-4. **View TCP Analysis:** Click "📊 TCP Analysis" in sidebar to see congestion control behavior
-5. **View Packet Analysis:** Click "🔍 Packet Analysis" to see HTTP packets being captured
-6. **Trigger anomalies:** Use network simulation controls or check "Simulate Network Issues"
-7. **Export data:** Click "⬇ CSV" or "Export PCAP" to download reports
-
-## Technologies Used
-
-- **Backend:** Python, Flask, SQLite
-- **Frontend:** HTML5, CSS3, JavaScript, Chart.js
-- **Protocols:** HTTP, TCP/IP, MQTT (optional)
-- **Networking:** Socket programming, packet analysis, congestion control
-
+This project is intended for academic and learning purposes. Add your preferred license before publishing publicly.
