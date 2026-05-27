@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlackBox – Networking</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text"><h2>BlackBox</h2><p>Vehicle Sim</p></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html"  class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+    <a href="networking.html" class="nav-item active"><span class="nav-icon">⬡</span> Networking</a>
+    <a href="about.html"  class="nav-item"><span class="nav-icon">ℹ</span> About Project</a>
+    <a href="setup.html"  class="nav-item"><span class="nav-icon">⚙</span> Setup Guide</a>
+  </nav>
+  <div class="sidebar-footer">CN Project • 2026</div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Networking Analysis</h1>
+    <p>Interactive Computer Networks demos: TCP handshake, congestion control, RTT & BDP</p>
+  </div>
+
+  <!-- TCP Handshake -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>TCP 3-Way Handshake</h3>
+    <p>Click each step to reveal the packet details.</p>
+    <div class="handshake-visual">
+      <div class="hs-step" onclick="toggleHS(this)">
+        <div class="hs-badge">1</div>
+        <div>
+          <div class="hs-name">SYN</div>
+          <div class="hs-desc">Client → Server (SYN)</div>
+          <div class="hs-detail">Flags: SYN | Seq=1000<br>Client requests connection</div>
+        </div>
+      </div>
+      <div class="hs-step" onclick="toggleHS(this)">
+        <div class="hs-badge">2</div>
+        <div>
+          <div class="hs-name">SYN-ACK</div>
+          <div class="hs-desc">Server → Client (SYN+ACK)</div>
+          <div class="hs-detail">Flags: SYN,ACK | Seq=2000 Ack=1001<br>Server acknowledges and replies</div>
+        </div>
+      </div>
+      <div class="hs-step" onclick="toggleHS(this)">
+        <div class="hs-badge">3</div>
+        <div>
+          <div class="hs-name">ACK</div>
+          <div class="hs-desc">Client → Server (ACK)</div>
+          <div class="hs-detail">Flags: ACK | Seq=1001 Ack=2001<br>Connection established</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Congestion control demo -->
+  <div class="info-card">
+    <h3>Congestion Control (Slow Start)</h3>
+    <p>Interactive demo: configure loss probability and RTT, then start the simulation to watch the congestion window (cwnd) evolve.</p>
+
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+      <label style="font-size:0.85rem;color:var(--muted)">Loss % <input id="cc-loss" type="number" value="5" min="0" max="50" style="width:64px;margin-left:6px"/></label>
+      <label style="font-size:0.85rem;color:var(--muted)">RTT ms <input id="cc-rtt" type="number" value="200" min="10" max="2000" style="width:80px;margin-left:6px"/></label>
+      <button class="btn" id="cc-start">▶ Run</button>
+      <button class="btn" id="cc-stop" style="display:none">⏸ Stop</button>
+    </div>
+
+    <div class="chart-card">
+      <canvas id="chart-cwnd"></canvas>
+    </div>
+    <p style="color:var(--muted);margin-top:8px;font-size:0.85rem">Explanation: cwnd grows exponentially during slow start until loss occurs; on loss, cwnd reduces (multiplicative decrease).</p>
+  </div>
+
+  <!-- RTT / BDP / Throughput Calculator -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>RTT & Bandwidth-Delay Product (BDP)</h3>
+    <p>Calculate throughput given RTT, bandwidth, and packet size. Understanding BDP helps optimize buffer sizes.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px">
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted)">RTT (ms)</label>
+        <input id="bdp-rtt" type="number" value="100" min="1" max="5000" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);margin-top:4px"/>
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted)">Bandwidth (Mbps)</label>
+        <input id="bdp-bw" type="number" value="100" min="0.1" max="10000" step="0.1" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);margin-top:4px"/>
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted)">MSS (bytes)</label>
+        <input id="bdp-mss" type="number" value="1460" min="40" max="9000" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);margin-top:4px"/>
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted)">Loss %</label>
+        <input id="bdp-loss" type="number" value="1" min="0" max="50" step="0.1" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);margin-top:4px"/>
+      </div>
+    </div>
+
+    <button class="btn" onclick="computeBDP()">📊 Calculate</button>
+    <div id="bdp-result" style="margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:none">
+      <table style="width:100%;font-size:0.8rem;color:var(--text)">
+        <tr><td style="color:var(--muted)">BDP (bytes):</td><td style="font-family:'JetBrains Mono',monospace;color:var(--cyan)"><span id="bdp-value">0</span></td></tr>
+        <tr><td style="color:var(--muted)">Max throughput (ideal, Mbps):</td><td style="font-family:'JetBrains Mono',monospace;color:var(--green)"><span id="max-tput">0</span></td></tr>
+        <tr><td style="color:var(--muted)">Practical throughput (with loss, Mbps):</td><td style="font-family:'JetBrains Mono',monospace;color:var(--amber)"><span id="pract-tput">0</span></td></tr>
+        <tr><td style="color:var(--muted)">Optimal cwnd (MSS units):</td><td style="font-family:'JetBrains Mono',monospace;color:var(--purple)"><span id="opt-cwnd">0</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- TCP Retransmission Visualization -->
+  <div class="info-card">
+    <h3>TCP Retransmission & Flow Control</h3>
+    <p>Visualize sender and receiver state: sequence numbers, acknowledgments, and timeouts. Adjust initial sequence, window size, and simulate packet loss.</p>
+
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <label style="font-size:0.85rem;color:var(--muted)">Init Seq <input id="rexmit-seq" type="number" value="1000" style="width:100px;margin-left:6px"/></label>
+      <label style="font-size:0.85rem;color:var(--muted)">Recv Window <input id="rexmit-window" type="number" value="4" min="1" max="20" style="width:80px;margin-left:6px"/></label>
+      <label style="font-size:0.85rem;color:var(--muted)">Loss packet # <input id="rexmit-loss-pkt" type="number" value="3" min="1" style="width:80px;margin-left:6px"/></label>
+      <button class="btn" id="rexmit-start">▶ Animate</button>
+      <button class="btn" id="rexmit-stop" style="display:none">⏸ Stop</button>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;min-height:250px;overflow-y:auto;max-height:350px">
+      <div id="rexmit-log" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text);line-height:1.6"></div>
+    </div>
+  </div>
+
+</main>
+
+<script src="js/networking.js"></script>
+</body>
+</html>

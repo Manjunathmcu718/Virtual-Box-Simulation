@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>BlackBox – Setup Guide</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text"><h2>BlackBox</h2><p>Vehicle Sim</p></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html"  class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+    <a href="networking.html" class="nav-item"><span class="nav-icon">⬡</span> Networking</a>
+    <a href="about.html"  class="nav-item"><span class="nav-icon">ℹ</span> About Project</a>
+    <a href="setup.html"  class="nav-item active"><span class="nav-icon">⚙</span> Setup Guide</a>
+  </nav>
+  <div class="sidebar-footer">CN Project • 2026</div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Setup Guide</h1>
+    <p>Step-by-step instructions to run the project locally</p>
+  </div>
+
+  <!-- Prerequisites -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>✅ Prerequisites</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:6px">🐍</div>
+        <div style="font-size:0.85rem;font-weight:600">Python 3.8+</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">python.org</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:6px">📦</div>
+        <div style="font-size:0.85rem;font-weight:600">pip</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">Included with Python</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:6px">🌐</div>
+        <div style="font-size:0.85rem;font-weight:600">Any Browser</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">Chrome recommended</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:6px">💻</div>
+        <div style="font-size:0.85rem;font-weight:600">VS Code</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">code.visualstudio.com</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step by step -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>🚀 Quick Start (3 Steps)</h3>
+    <div class="step-list" style="margin-top:14px">
+
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Install Python dependencies</h4>
+          <p>Open a terminal in VS Code and run:</p>
+          <div class="code-block" style="margin-top:8px">cd vehicle-blackbox/backend
+pip install -r requirements.txt
+# For MQTT support (optional):
+pip install paho-mqtt
+# If you enable TLS or JWT, install these as needed (cryptography, pyjwt)
+</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Start the Flask server</h4>
+          <p>In Terminal 1:</p>
+          <div class="code-block" style="margin-top:8px">cd vehicle-blackbox/backend
+python app.py
+
+# You should see:
+# [SERVER] Database ready. Listening on http://127.0.0.1:5050</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Open the Dashboard</h4>
+          <p>Open <code style="color:var(--cyan)">frontend/index.html</code> in your browser.<br>
+          Then click <strong style="color:var(--green)">▶ Start</strong> — data simulation begins instantly in the browser!</p>
+          <div class="code-block" style="margin-top:8px"># Option A: Just open the file in browser (no server needed for frontend)
+# Double-click frontend/index.html  OR
+# Right-click → Open with → Chrome
+
+# Option B: Run the Python simulator too (Terminal 2)
+cd vehicle-blackbox/simulator
+python vehicle_simulator.py</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- API Endpoints -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>🔌 API Endpoints</h3>
+    <table style="margin-top:12px;width:100%;border-collapse:collapse;font-size:0.8rem">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)">Method</th>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)">Endpoint</th>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border)"><span style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:0.72rem">POST</span></td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text)">/api/data</td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted)">Receive a vehicle reading (used by simulator)</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border)"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:0.72rem">GET</span></td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text)">/api/data?limit=60</td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted)">Fetch last N readings for dashboard</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border)"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:0.72rem">GET</span></td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text)">/api/alerts</td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted)">Fetch only anomaly records</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border)"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:0.72rem">GET</span></td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text)">/api/export</td>
+          <td style="padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted)">Download all data as CSV</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:0.72rem">GET</span></td>
+          <td style="padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text)">/api/stats</td>
+          <td style="padding:9px 12px;color:var(--muted)">Summary statistics (totals, averages, max values)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Folder structure -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>📁 Folder Structure</h3>
+    <div class="code-block" style="margin-top:10px;color:var(--text)">vehicle-blackbox/
+│
+├── backend/
+│   ├── app.py               ← Flask REST API server
+│   ├── database.py          ← SQLite setup & helpers
+│   ├── anomaly_detector.py  ← Crash/overheat/stop logic
+│   └── requirements.txt     ← flask, flask-cors
+│
+├── simulator/
+│   └── vehicle_simulator.py ← Python data generator client
+│
+├── frontend/
+│   ├── index.html           ← Dashboard (main page)
+│   ├── about.html           ← About project
+│   ├── setup.html           ← This setup guide
+│   ├── css/
+│   │   └── style.css        ← All shared styles
+│   └── js/
+│       ├── simulation.js    ← Browser data generator
+│       ├── dashboard.js     ← Charts, gauges, controls
+│       └── alerts.js        ← Alert panel
+│
+└── data/
+    └── blackbox.db          ← SQLite database (auto-created)</div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="info-card">
+    <h3>🔧 Troubleshooting</h3>
+    <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--red);margin-bottom:4px">❌ "Cannot connect to server"</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Make sure Flask is running: <code style="color:var(--cyan)">python backend/app.py</code>. The dashboard still works without Flask — it just won't persist data.</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--amber);margin-bottom:4px">⚠️ CORS error in browser console</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Make sure <code style="color:var(--cyan)">flask-cors</code> is installed: <code style="color:var(--cyan)">pip install flask-cors</code></div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--amber);margin-bottom:4px">⚠️ Charts not showing</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Click <strong>▶ Start</strong> on the dashboard. Data only appears after the simulation is started.</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--muted);margin-bottom:4px">ℹ️ Port 5050 already in use</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Change the port in <code style="color:var(--cyan)">app.py</code> last line: <code style="color:var(--cyan)">app.run(port=5001)</code> and update <code style="color:var(--cyan)">SERVER</code> in simulation.js to match.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h3>🧪 Computer Networks Labs & Demos</h3>
+    <ul style="margin-top:10px;padding-left:18px;color:var(--muted);font-size:0.82rem;line-height:1.8">
+      <li><strong>TCP Handshake</strong> — Interactive 3-way walkthrough (SYN, SYN-ACK, ACK) on the Networking page.</li>
+      <li><strong>Congestion Control</strong> — Run slow-start demo to show cwnd growth, exponential phase, and multiplicative decrease on loss.</li>
+      <li><strong>BDP & Throughput</strong> — Interactive calculator using Mathis formula to estimate practical throughput with packet loss.</li>
+      <li><strong>Retransmission</strong> — Visualize sender/receiver with sequence numbers, ACKs, and retransmission on timeout.</li>
+      <li><strong>How to try</strong>: Open <code style="color:var(--cyan)">frontend/networking.html</code> and click ▶ Run on each demo.</li>
+    </ul>
+  </div>
+
+</main>
+</body>
+</html>

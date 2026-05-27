@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCP Congestion Control Analysis - C373.2</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .metric-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+        .state-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .state-slow-start {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+        .state-congestion-avoidance {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #17a2b8;
+        }
+        .state-fast-recovery {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .explanation-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        .info-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .anomaly-high {
+            color: #d9534f;
+        }
+    </style>
+</head>
+<body>
+    <div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔗 TCP Congestion Control Analysis</h1>
+            <p style="margin: 10px 0 0 0;">Course: C373.2 - Socket Programming & Network Simulator (NS2)</p>
+        </div>
+
+        <!-- TCP State Info -->
+        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h2>Current TCP State: <span id="tcp-state-label">Loading...</span></h2>
+            <div id="tcp-state-explanation" class="explanation-box">
+                <p id="state-desc">Loading...</p>
+                <p><strong>Formula:</strong> <code id="state-formula">...</code></p>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <h2>Congestion Window (CWND) Metrics</h2>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">CWND (Congestion Window)</div>
+                <div class="metric-value" id="cwnd-value">0</div>
+                <div class="info-text">Current window size in segments</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">SSTHRESH (Slow Start Threshold)</div>
+                <div class="metric-value" id="ssthresh-value">0</div>
+                <div class="info-text">Threshold for exponential growth</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">RTT (Round Trip Time)</div>
+                <div class="metric-value" id="rtt-value">0ms</div>
+                <div class="info-text">Milliseconds</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">RTO (Retransmission Timeout)</div>
+                <div class="metric-value" id="rto-value">0s</div>
+                <div class="info-text">Timeout in seconds</div>
+            </div>
+        </div>
+
+        <!-- Packet Statistics -->
+        <h2>Packet Statistics</h2>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Packets Sent</div>
+                <div class="metric-value" id="packets-sent">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Packets ACK'd</div>
+                <div class="metric-value" id="packets-acked">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Packets Lost <span class="anomaly-high" id="loss-rate">(0%)</span></div>
+                <div class="metric-value" id="packets-lost">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Congestion Events</div>
+                <div class="metric-value" id="congestion-events">0</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <h2>TCP Behavior Over Time</h2>
+        <div class="chart-container">
+            <canvas id="cwndChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="packetsChart"></canvas>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="button-group">
+            <button onclick="startMonitoring()">Start Monitoring</button>
+            <button onclick="stopMonitoring()">Stop Monitoring</button>
+            <button onclick="resetMonitor()">Reset Monitor</button>
+            <button onclick="downloadReport()">Download Report</button>
+        </div>
+
+        <!-- Educational Info -->
+        <div class="explanation-box" style="border-left-color: #28a745;">
+            <h3>📚 Understanding TCP Congestion Control (RFC 5681)</h3>
+            <p><strong>Slow Start:</strong> CWND starts at 1 MSS and exponentially doubles each RTT until it reaches SSTHRESH</p>
+            <p><strong>Congestion Avoidance:</strong> CWND grows linearly (by 1 MSS per RTT) after reaching SSTHRESH</p>
+            <p><strong>Fast Retransmit:</strong> On 3 duplicate ACKs, SSTHRESH = CWND/2 and retransmit missing segment</p>
+            <p><strong>Fast Recovery:</strong> Recover quickly without going back to Slow Start</p>
+            <p><strong>Timeout:</strong> If no ACK received within RTO, reset to Slow Start and double RTO</p>
+        </div>
+
+        <!-- Navigation -->
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="index.html">← Back to Dashboard</a> | 
+            <a href="wireshark-analysis.html">Wireshark Analysis →</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.API_BASE || 'http://127.0.0.1:5050/api';
+        let monitoringInterval = null;
+        let congestionHistory = [];
+        let cwndChart = null;
+        let packetsChart = null;
+        let congestionEventCount = 0;
+
+        async function updateMetrics() {
+            try {
+                // Fetch TCP metrics
+                const response = await fetch(`${API_BASE}/tcp/congestion`);
+                const metrics = await response.json();
+
+                // Update state
+                const stateResponse = await fetch(`${API_BASE}/tcp/congestion/state`);
+                const stateInfo = await stateResponse.json();
+
+                // Update UI
+                document.getElementById('tcp-state-label').textContent = metrics.state;
+                document.getElementById('state-desc').textContent = stateInfo.explanation;
+                document.getElementById('state-formula').textContent = stateInfo.formula;
+
+                // Update badge color
+                const badge = document.querySelector('.state-badge') || document.createElement('div');
+                badge.className = `state-badge state-${metrics.state.toLowerCase().replace(/_/g, '-')}`;
+                badge.textContent = metrics.state;
+
+                // Update metrics
+                document.getElementById('cwnd-value').textContent = metrics.cwnd.toFixed(2);
+                document.getElementById('ssthresh-value').textContent = metrics.ssthresh.toFixed(2);
+                document.getElementById('rtt-value').textContent = (metrics.rtt * 1000).toFixed(1) + 'ms';
+                document.getElementById('rto-value').textContent = metrics.rto.toFixed(2) + 's';
+
+                document.getElementById('packets-sent').textContent = metrics.packets_sent;
+                document.getElementById('packets-acked').textContent = metrics.packets_acked;
+                document.getElementById('packets-lost').textContent = metrics.packets_lost;
+                document.getElementById('loss-rate').textContent = `(${metrics.loss_rate}%)`;
+
+                if (metrics.congestion_detected) {
+                    congestionEventCount++;
+                }
+                document.getElementById('congestion-events').textContent = congestionEventCount;
+
+                // Store history
+                congestionHistory.push({
+                    time: metrics.elapsed_seconds,
+                    cwnd: metrics.cwnd,
+                    ssthresh: metrics.ssthresh,
+                    packetsLost: metrics.packets_lost
+                });
+
+                // Keep only last 100 samples
+                if (congestionHistory.length > 100) {
+                    congestionHistory.shift();
+                }
+
+                updateCharts();
+            } catch (error) {
+                console.error('Error fetching metrics:', error);
+            }
+        }
+
+        function updateCharts() {
+            const labels = congestionHistory.map(h => h.time.toFixed(1));
+            const cwndData = congestionHistory.map(h => h.cwnd);
+            const ssthreshData = congestionHistory.map(h => h.ssthresh);
+            const lossData = congestionHistory.map(h => h.packetsLost);
+
+            // CWND Chart
+            if (!cwndChart) {
+                const ctx = document.getElementById('cwndChart').getContext('2d');
+                cwndChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'CWND',
+                                data: cwndData,
+                                borderColor: '#667eea',
+                                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'SSTHRESH',
+                                data: ssthreshData,
+                                borderColor: '#f59e0b',
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                tension: 0.1,
+                                borderDash: [5, 5]
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            } else {
+                cwndChart.data.labels = labels;
+                cwndChart.data.datasets[0].data = cwndData;
+                cwndChart.data.datasets[1].data = ssthreshData;
+                cwndChart.update();
+            }
+
+            // Packets Lost Chart
+            if (!packetsChart) {
+                const ctx = document.getElementById('packetsChart').getContext('2d');
+                packetsChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Cumulative Packets Lost',
+                                data: lossData,
+                                backgroundColor: '#f59e0b'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            } else {
+                packetsChart.data.labels = labels;
+                packetsChart.data.datasets[0].data = lossData;
+                packetsChart.update();
+            }
+        }
+
+        function startMonitoring() {
+            if (monitoringInterval) return;
+            monitoringInterval = setInterval(updateMetrics, 500);
+            updateMetrics();
+        }
+
+        function stopMonitoring() {
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+                monitoringInterval = null;
+            }
+        }
+
+        async function resetMonitor() {
+            try {
+                await fetch(`${API_BASE}/tcp/congestion/reset`, { method: 'POST' });
+                congestionHistory = [];
+                congestionEventCount = 0;
+                updateMetrics();
+            } catch (error) {
+                console.error('Error resetting monitor:', error);
+            }
+        }
+
+        function downloadReport() {
+            const report = {
+                title: 'TCP Congestion Control Analysis Report',
+                timestamp: new Date().toISOString(),
+                metrics: {
+                    totalSamples: congestionHistory.length,
+                    avgCWND: (congestionHistory.reduce((a, h) => a + h.cwnd, 0) / congestionHistory.length).toFixed(2),
+                    maxCWND: Math.max(...congestionHistory.map(h => h.cwnd)).toFixed(2),
+                    totalLoss: congestionHistory[congestionHistory.length - 1]?.packetsLost || 0,
+                    congestionEvents: congestionEventCount
+                },
+                history: congestionHistory
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tcp-congestion-report-${new Date().getTime()}.json`;
+            a.click();
+        }
+
+        // Auto-start monitoring
+        startMonitoring();
+    </script>
+</body>
+</html>

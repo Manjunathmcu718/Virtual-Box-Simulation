@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>BlackBox – About Project</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text"><h2>BlackBox</h2><p>Vehicle Sim</p></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html"  class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+    <a href="networking.html" class="nav-item"><span class="nav-icon">⬡</span> Networking</a>
+    <a href="about.html"  class="nav-item active"><span class="nav-icon">ℹ</span> About Project</a>
+    <a href="setup.html"  class="nav-item"><span class="nav-icon">⚙</span> Setup Guide</a>
+  </nav>
+  <div class="sidebar-footer">CN Project • 2026</div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>About This Project</h1>
+    <p>Software-Based Vehicle Black Box Simulation System</p>
+  </div>
+
+  <!-- Overview -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>📌 Project Overview</h3>
+    <p style="margin-top:8px">
+      This project simulates a <strong style="color:var(--cyan)">Vehicle Black Box</strong> — a device
+      that records vehicle telemetry data in real time. It demonstrates key concepts from
+      <strong style="color:var(--cyan)">Computer Networks</strong> including TCP/IP communication,
+      client-server architecture, REST APIs, and real-time data transmission — all implemented
+      purely in software without any physical hardware.
+    </p>
+  </div>
+
+  <!-- How it works -->
+  <div class="info-card" style="margin-bottom:14px">
+    <h3>⚙️ How It Works</h3>
+    <div class="step-list" style="margin-top:12px">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Data Generation</h4>
+          <p>The simulator generates realistic vehicle data every second using a smooth random walk algorithm — Speed (0–120 km/h), Temperature (20–100°C), Acceleration (−10 to +10 m/s²).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Network Transmission (HTTP POST)</h4>
+          <p>Each reading is sent as a JSON payload via HTTP POST to the Flask server at <code style="color:var(--cyan)">http://127.0.0.1:5050/api/data</code> — simulating a real vehicle transmitting black box data over a network.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Anomaly Detection (Server Side)</h4>
+          <p>The Flask server checks every reading against thresholds: Crash (accel &lt; −7 m/s²), Overheating (temp &gt; 90°C), Sudden Stop (accel &lt; −5 AND speed &lt; 10). Anomalies are flagged and stored.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Storage (SQLite)</h4>
+          <p>Every reading is stored in a local SQLite database (<code style="color:var(--cyan)">data/blackbox.db</code>) with its timestamp, sensor values, and anomaly status for later analysis.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Real-Time Dashboard</h4>
+          <p>The browser dashboard polls the server every second, updates circular gauges, live Chart.js graphs, the anomaly alert panel, and the readings table — all in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:12px">
+    <h3>✨ Computer Networks Topics</h3>
+    <ul style="margin-top:8px;padding-left:18px;color:var(--muted);font-size:0.82rem;line-height:1.8">
+      <li><strong>TCP 3-way handshake</strong> visualization and step-by-step explanation.</li>
+      <li><strong>Congestion control</strong> demo — slow start, congestion avoidance, and multiplicative decrease (interactive chart).</li>
+      <li><strong>RTT & Bandwidth-Delay Product (BDP)</strong> calculator with throughput estimation (Mathis formula).</li>
+      <li><strong>TCP Retransmission</strong> visualizer showing sequence numbers, ACKs, flow control, and packet loss.</li>
+    </ul>
+  </div>
+
+  <!-- Features grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">
+
+    <div class="info-card">
+      <h3>📊 Sensors Simulated</h3>
+      <ul style="margin-top:10px;padding-left:18px;color:var(--muted);font-size:0.82rem;line-height:2">
+        <li>Speed — 0 to 120 km/h</li>
+        <li>Engine Temperature — 20 to 100°C</li>
+        <li>Acceleration — −10 to +10 m/s²</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>⚠️ Anomalies Detected</h3>
+      <ul style="margin-top:10px;padding-left:18px;font-size:0.82rem;line-height:2">
+        <li style="color:var(--red)">Crash (extreme deceleration)</li>
+        <li style="color:var(--amber)">Overheating (high temp)</li>
+        <li style="color:var(--purple)">Sudden Stop</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>🌐 CN Concepts Used</h3>
+      <ul style="margin-top:10px;padding-left:18px;color:var(--muted);font-size:0.82rem;line-height:2">
+        <li>TCP/IP Protocol Stack</li>
+        <li>HTTP Client-Server Model</li>
+        <li>REST API Design</li>
+        <li>JSON Data Exchange</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>🛠️ Tech Stack</h3>
+      <ul style="margin-top:10px;padding-left:18px;color:var(--muted);font-size:0.82rem;line-height:2">
+        <li>Frontend: HTML, CSS, JS, Chart.js</li>
+        <li>Backend: Python Flask</li>
+        <li>Database: SQLite</li>
+        <li>Protocol: HTTP over TCP</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Architecture diagram (text-based) -->
+  <div class="info-card">
+    <h3>🔗 System Architecture</h3>
+    <div class="code-block" style="margin-top:12px;color:var(--text)">┌─────────────────────┐     HTTP POST      ┌──────────────────────┐
+│   Vehicle Simulator  │  ──────────────►  │    Flask Server       │
+│  (Python Script OR   │  JSON payload      │  • REST API           │
+│   Browser JS Engine) │                    │  • Anomaly Detection  │
+└─────────────────────┘                    │  • SQLite Storage     │
+                                           └──────────┬───────────┘
+                                                      │ GET /api/data
+                                                      ▼
+                                           ┌──────────────────────┐
+                                           │  Browser Dashboard    │
+                                           │  • Live Charts        │
+                                           │  • Gauge Displays     │
+                                           │  • Alert Panel        │
+                                           └──────────────────────┘</div>
+  </div>
+
+</main>
+</body>
+</html>

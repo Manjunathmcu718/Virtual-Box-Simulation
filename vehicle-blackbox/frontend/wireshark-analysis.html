@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireshark Packet Analysis - C373.4</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #333;
+        }
+        .packet-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .packet-table th {
+            background: #f093fb;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .packet-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .packet-table tr:hover {
+            background: #f9f9f9;
+        }
+        .protocol-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .http-get {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .http-post {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .http-response {
+            background: #d4edda;
+            color: #155724;
+        }
+        .filter-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        input, select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background: #f093fb;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #f5576c;
+        }
+        .payload-view {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin: 10px 0;
+            border-left: 3px solid #f093fb;
+        }
+        .tcp-header {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .tcp-header h4 {
+            margin-top: 0;
+            color: #f5576c;
+        }
+        .tcp-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .tcp-field:last-child {
+            border-bottom: none;
+        }
+        .field-label {
+            font-weight: bold;
+            color: #333;
+        }
+        .field-value {
+            font-family: monospace;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔍 Wireshark Packet Analysis</h1>
+            <p style="margin: 10px 0 0 0;">Course: C373.4 - Wireshark Simulator (TCP Dump Analysis)</p>
+        </div>
+
+        <!-- Statistics -->
+        <h2>Packet Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Packets</div>
+                <div class="stat-value" id="total-packets">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Bytes</div>
+                <div class="stat-value" id="total-bytes">0 B</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Packet Size</div>
+                <div class="stat-value" id="avg-packet-size">0 B</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">HTTP Packets</div>
+                <div class="stat-value" id="http-packets">0</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3>Wireshark-style Filters</h3>
+            <div class="filter-group">
+                <select id="filter-type">
+                    <option value="ip.src">Source IP (ip.src)</option>
+                    <option value="ip.dst">Dest IP (ip.dst)</option>
+                    <option value="tcp.port">TCP Port (tcp.port)</option>
+                    <option value="http.method">HTTP Method</option>
+                </select>
+                <input type="text" id="filter-value" placeholder="Enter filter value (e.g., 127.0.0.1 or GET)">
+                <button onclick="applyFilter()">Apply Filter</button>
+                <button onclick="clearFilter()">Clear Filter</button>
+                <button onclick="exportPackets()">Export PCAP</button>
+            </div>
+            <div id="filter-info" style="color: #666; font-size: 0.9em; margin-top: 10px;"></div>
+        </div>
+
+        <!-- Packet List -->
+        <h2>Captured Packets</h2>
+        <table class="packet-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Time</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Protocol</th>
+                    <th>Method/Status</th>
+                    <th>Size</th>
+                    <th>Info</th>
+                </tr>
+            </thead>
+            <tbody id="packet-list">
+                <tr><td colspan="8" style="text-align: center; color: #999;">No packets captured yet</td></tr>
+            </tbody>
+        </table>
+
+        <!-- Packet Details (for clicked packet) -->
+        <div id="packet-details" style="display: none; margin-top: 30px;">
+            <h2>Packet Details</h2>
+            
+            <!-- IP Header -->
+            <div class="tcp-header">
+                <h4>Internet Protocol (IP)</h4>
+                <div class="tcp-field">
+                    <span class="field-label">Source IP:</span>
+                    <span class="field-value" id="detail-src-ip">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Destination IP:</span>
+                    <span class="field-value" id="detail-dst-ip">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Total Length:</span>
+                    <span class="field-value" id="detail-total-len">-</span>
+                </div>
+            </div>
+
+            <!-- TCP Header -->
+            <div class="tcp-header">
+                <h4>Transmission Control Protocol (TCP)</h4>
+                <div class="tcp-field">
+                    <span class="field-label">Source Port:</span>
+                    <span class="field-value" id="detail-src-port">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Destination Port:</span>
+                    <span class="field-value" id="detail-dst-port">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Sequence Number:</span>
+                    <span class="field-value" id="detail-seq">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Acknowledgment Number:</span>
+                    <span class="field-value" id="detail-ack">-</span>
+                </div>
+                <div class="tcp-field">
+                    <span class="field-label">Flags:</span>
+                    <span class="field-value" id="detail-flags">-</span>
+                </div>
+            </div>
+
+            <!-- HTTP Layer -->
+            <div class="tcp-header">
+                <h4>Hypertext Transfer Protocol (HTTP)</h4>
+                <div id="http-details">-</div>
+            </div>
+
+            <!-- Payload -->
+            <h3>Payload (Raw Data)</h3>
+            <div class="payload-view" id="detail-payload">No payload</div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div style="margin-top: 30px; display: flex; gap: 10px;">
+            <button onclick="refreshPackets()">Refresh Packets</button>
+            <button onclick="clearPackets()">Clear Capture</button>
+            <button onclick="simulateTraffic()">Simulate Traffic</button>
+        </div>
+
+        <!-- Educational Info -->
+        <div style="background: #f8f9fa; border-left: 4px solid #f093fb; padding: 15px; margin-top: 30px; border-radius: 4px;">
+            <h3>📚 Understanding Wireshark Packet Analysis</h3>
+            <p><strong>TCP/IP Headers:</strong> Display layer-by-layer packet structure including IP (src/dst), TCP (ports, flags), HTTP</p>
+            <p><strong>Packet Capture:</strong> Shows each packet with timestamp, protocol, and size</p>
+            <p><strong>Filters:</strong> Apply Wireshark-style filters like 'ip.src', 'tcp.port', 'http.method'</p>
+            <p><strong>Payload Inspection:</strong> View raw packet data in hexadecimal or text format</p>
+            <p><strong>Statistics:</strong> Track total packets, bytes, and protocol distribution</p>
+        </div>
+
+        <!-- Navigation -->
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="tcp-congestion.html">← TCP Congestion</a> | 
+            <a href="index.html">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.API_BASE || 'http://127.0.0.1:5050/api';
+        let allPackets = [];
+        let currentFilter = null;
+
+        async function refreshPackets() {
+            try {
+                const response = await fetch(`${API_BASE}/packets/list?limit=100`);
+                allPackets = await response.json();
+                
+                // Get statistics
+                const statsResponse = await fetch(`${API_BASE}/packets/stats`);
+                const stats = await statsResponse.json();
+                
+                updateStatsDisplay(stats);
+                displayPackets(allPackets);
+            } catch (error) {
+                console.error('Error fetching packets:', error);
+            }
+        }
+
+        function updateStatsDisplay(stats) {
+            document.getElementById('total-packets').textContent = stats.total_packets;
+            document.getElementById('total-bytes').textContent = formatBytes(stats.total_bytes);
+            document.getElementById('avg-packet-size').textContent = formatBytes(stats.average_packet_size);
+            document.getElementById('http-packets').textContent = stats.protocols.HTTP || 0;
+        }
+
+        function displayPackets(packets) {
+            const tbody = document.getElementById('packet-list');
+            
+            if (packets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #999;">No packets captured</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = packets.map(pkt => {
+                const tcp = pkt.tcp_layer;
+                const http = pkt.http_layer || {};
+                const methodOrStatus = http.method ? `${http.method}` : (http.status ? `${http.status}` : '-');
+                
+                const methodClass = http.method ? 
+                    (http.method === 'GET' ? 'http-get' : 'http-post') : 'http-response';
+                
+                return `
+                    <tr onclick="showPacketDetails(${pkt.number})">
+                        <td>${pkt.number}</td>
+                        <td>${new Date(pkt.timestamp).toLocaleTimeString()}</td>
+                        <td>${tcp.src_ip}:${tcp.src_port}</td>
+                        <td>${tcp.dest_ip}:${tcp.dest_port}</td>
+                        <td><span class="protocol-badge">${pkt.protocol}</span></td>
+                        <td><span class="protocol-badge ${methodClass}">${methodOrStatus}</span></td>
+                        <td>${pkt.size.total} bytes</td>
+                        <td>${http.uri || (http.status ? `Response ${http.status}` : 'Data')}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showPacketDetails(packetNumber) {
+            const packet = allPackets.find(p => p.number === packetNumber);
+            if (!packet) return;
+
+            const tcp = packet.tcp_layer;
+            const http = packet.http_layer || {};
+
+            document.getElementById('detail-src-ip').textContent = tcp.src_ip;
+            document.getElementById('detail-dst-ip').textContent = tcp.dest_ip;
+            document.getElementById('detail-total-len').textContent = packet.size.total;
+            
+            document.getElementById('detail-src-port').textContent = tcp.src_port;
+            document.getElementById('detail-dst-port').textContent = tcp.dest_port;
+            document.getElementById('detail-seq').textContent = `0x${tcp.seq_number.toString(16).toUpperCase()}`;
+            document.getElementById('detail-ack').textContent = `0x${tcp.ack_number.toString(16).toUpperCase()}`;
+            document.getElementById('detail-flags').textContent = tcp.flags;
+
+            let httpHtml = '';
+            if (http.method) {
+                httpHtml = `<div class="tcp-field"><span class="field-label">Method:</span> <span class="field-value">${http.method}</span></div>
+                           <div class="tcp-field"><span class="field-label">URI:</span> <span class="field-value">${http.uri}</span></div>`;
+            } else if (http.status) {
+                httpHtml = `<div class="tcp-field"><span class="field-label">Status:</span> <span class="field-value">${http.status} ${http.status_text}</span></div>`;
+            }
+            document.getElementById('http-details').innerHTML = httpHtml || 'No HTTP data';
+
+            document.getElementById('detail-payload').textContent = packet.payload || '(no payload)';
+            document.getElementById('packet-details').style.display = 'block';
+            document.getElementById('packet-details').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function applyFilter() {
+            const filterType = document.getElementById('filter-type').value;
+            const filterValue = document.getElementById('filter-value').value;
+
+            if (!filterValue) {
+                alert('Enter a filter value');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/packets/filter?type=${filterType}&value=${encodeURIComponent(filterValue)}`);
+                const result = await response.json();
+                
+                currentFilter = result.filter;
+                document.getElementById('filter-info').textContent = 
+                    `Filter: ${result.filter} | Results: ${result.count} packets`;
+                
+                displayPackets(result.results);
+            } catch (error) {
+                console.error('Error applying filter:', error);
+            }
+        }
+
+        function clearFilter() {
+            currentFilter = null;
+            document.getElementById('filter-info').textContent = '';
+            document.getElementById('filter-value').value = '';
+            refreshPackets();
+        }
+
+        async function exportPackets() {
+            try {
+                const response = await fetch(`${API_BASE}/packets/export`);
+                const text = await response.text();
+                
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `packets-${new Date().getTime()}.pcap.txt`;
+                a.click();
+            } catch (error) {
+                console.error('Error exporting packets:', error);
+            }
+        }
+
+        async function clearPackets() {
+            if (confirm('Clear all captured packets?')) {
+                try {
+                    await fetch(`${API_BASE}/packets/clear`, { method: 'POST' });
+                    allPackets = [];
+                    currentFilter = null;
+                    displayPackets([]);
+                    document.getElementById('packet-details').style.display = 'none';
+                    refreshPackets();
+                } catch (error) {
+                    console.error('Error clearing packets:', error);
+                }
+            }
+        }
+
+        async function simulateTraffic() {
+            const traffic = [
+                { type: 'request', method: 'GET', path: '/api/data', body: '' },
+                { type: 'response', status: 200, body: { status: 'ok' } },
+                { type: 'request', method: 'POST', path: '/api/data', body: { speed: 60, temp: 45, accel: 0 } },
+                { type: 'response', status: 201, body: { received: true } }
+            ];
+
+            for (const t of traffic) {
+                try {
+                    await fetch(`${API_BASE}/packets/capture`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(t)
+                    });
+                } catch (error) {
+                    console.error('Error simulating traffic:', error);
+                }
+            }
+
+            setTimeout(refreshPackets, 500);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Auto-refresh packets every 2 seconds
+        setInterval(refreshPackets, 2000);
+        refreshPackets();
+    </script>
+</body>
+</html>
